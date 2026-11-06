@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXE201 - Part 2: Customer Acquisition Plan (CAP) - HexaVI6</title>
+  <style>
+    :root {
+      --bg: #14181D;
+      --card-bg: #1C2229;
+      --card-border: #2F3842;
+      --orange: #FF5A1F;
+      --blue: #4AA3DF;
+      --cream: #F6E7B4;
+      --white: #FFFFFF;
+      --muted: #A3AFBB;
+      --green: #3F9D5F;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0B0E11;
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--white);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: var(--orange); border-color: var(--orange); }
+    .slide-counter { font-weight: bold; color: var(--cream); font-size: 14px; }
+    
+    .presentation-container {
+      width: 100%;
+      max-width: 1100px;
+      aspect-ratio: 16 / 9;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 36px 44px;
+      flex-direction: column;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Header */
+    .slide-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--orange);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .slide-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    .slide-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .badge {
+      position: absolute;
+      top: 36px;
+      right: 44px;
+      background: rgba(255, 90, 31, 0.15);
+      border: 1px solid var(--orange);
+      color: var(--orange);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Grid & Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; flex: 1; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title.orange { color: var(--orange); }
+    .card-title.blue { color: var(--blue); }
+    .card-title.cream { color: var(--cream); }
+    .item-list { display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.5; }
+    .item-list strong { color: var(--white); }
+    .item-list span { color: var(--muted); }
+
+    /* Table Slide 2 */
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+    .metrics-table th {
+      background: #101419;
+      color: var(--orange);
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 700;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .metrics-table th:nth-child(2) { text-align: left; }
+    .metrics-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(47, 56, 66, 0.5);
+      text-align: center;
+      color: var(--muted);
+    }
+    .metrics-table td:nth-child(2) { text-align: left; color: var(--white); }
+    .metrics-table tr:nth-child(even) td { background: rgba(28, 34, 41, 0.4); }
+    .metrics-table tr.total-row td {
+      background: rgba(255, 90, 31, 0.12);
+      color: var(--cream);
+      font-weight: 800;
+      border-top: 2px solid var(--orange);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 20px; font-weight: 800; }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+
+    /* Funnel Slide 4 */
+    .funnel-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1.4;
+    }
+    .funnel-tier {
+      border-radius: 6px;
+      padding: 8px 14px;
+      border: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.2s;
+    }
+    .funnel-tier:hover { transform: translateX(4px); }
+    .tier-name { font-size: 12px; font-weight: 700; color: var(--white); }
+    .tier-stat { font-size: 13px; font-weight: 800; }
+    .tier-desc { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* Speaker Notes Box */
+    .notes-drawer {
+      width: 100%;
+      max-width: 1100px;
+      background: #11151A;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .notes-drawer strong { color: var(--orange); }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <button class="btn" onclick="prevSlide()">◀ Trước</button>
+    <span class="slide-counter" id="counter">Slide 1 / 5</span>
+    <button class="btn" onclick="nextSlide()">Sau ▶</button>
+    <button class="btn" style="margin-left: 20px;" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+    <a href="HexaVI6_CAP_Presentation.pptx" download class="btn" style="background: var(--orange); text-decoration: none;">📥 Tải file PowerPoint (.pptx)</a>
+  </div>
+
+  <div class="presentation-container" id="presentation">
+
+    <!-- SLIDE 1 -->
+    <div class="slide active" id="slide-1">
+      <div class="slide-tag">EXE201 - Part 2: Customer Acquisition Plan (CAP)</div>
+      <div class="slide-title">CHIẾN LƯỢC TIẾP CẬN NGƯỜI CHƠI & XÁC THỰC THỊ TRƯỜNG</div>
+      <div class="slide-subtitle">Dự án: Off Flame Together | Nhóm: HexaVI6 (Đại học FPT) | Mục tiêu W4 - W8</div>
+      <div class="badge">CHI PHÍ: 0 VNĐ (100% ORGANIC)</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title orange">🎯 CHIẾN LƯỢC CỐT LÕI (CORE STRATEGY)</div>
+          <div class="item-list">
+            <div>
+              <strong>• Mục tiêu giai đoạn Beta:</strong><br>
+              <span>Xác thực độ hấp dẫn của Core Loop (chữa cháy, quản lý nước, phối hợp) và thu hút người chơi khách quan ngoài quan hệ quen biết với ngân sách 0 VNĐ.</span>
+            </div>
+            <div>
+              <strong>• Định vị sản phẩm:</strong><br>
+              <span>Game mô phỏng cứu hỏa 3D Low-poly hướng giải trí hỗn loạn vui nhộn ("Overcooked-style Chaos, but Firefighting").</span>
+            </div>
+            <div>
+              <strong>• Tệp khách hàng mục tiêu:</strong><br>
+              <span>Người chơi trẻ, sinh viên yêu thích thể loại casual co-op / simulation indie trên PC (Windows).</span>
+            </div>
+            <div>
+              <strong>• Triết lý tiếp cận (CAP):</strong><br>
+              <span>"Zero-budget Validation" – Tối đa hóa công cụ phân phối tự nhiên kết hợp phễu dẫn xuất Landing Page riêng biệt.</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="card" style="flex: 1;">
+            <div class="card-title blue">🔥 KÊNH A: ITCH.IO PLATFORM HUB</div>
+            <div class="item-list">
+              <div><strong>• Vai trò:</strong> <span>Cửa hàng phân phối chính thức bản Build Windows PC miễn phí.</span></div>
+              <div><strong>• Chiến thuật:</strong> <span>Tối ưu từ khóa (#simulation, #firefighting, #lowpoly), xuất hiện trong danh mục New & Popular, viết Devlog định kỳ.</span></div>
+            </div>
+          </div>
+          <div class="card" style="flex: 1;">
+            <div class="card-title blue">🌐 KÊNH B: COMMUNITY & LANDING PAGE</div>
+            <div class="item-list">
+              <div><strong>• Vai trò:</strong> <span>Phễu điều hướng, xây dựng độ tin cậy và tiếp nhận feedback chuyên sâu.</span></div>
+              <div><strong>• Chiến thuật:</strong> <span>Landing Page chuẩn Responsive (GitHub Pages), mạng lưới sinh viên FPT, diễn đàn làm game indie và chơi thử chéo (Reciprocal Testing).</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="slide-2">
+      <div class="slide-tag">EXE201 - Part 2: Customer Acquisition Plan (CAP)</div>
+      <div class="slide-title">BẢNG ĐO LƯỜNG TIẾP CẬN & CHUYỂN ĐỔI THEO TUẦN (W4 - W8)</div>
+      <div class="slide-subtitle">Dữ liệu thực tế xác thực từ itch.io Analytics & Supabase Database đến ngày 04/11/2026</div>
+
+      <table class="metrics-table">
+        <thead>
+          <tr>
+            <th>Giai đoạn</th>
+            <th>Hoạt động trọng tâm</th>
+            <th>Nhận biết (Reach)</th>
+            <th>Lượt tải</th>
+            <th>Đăng ký / Góp ý</th>
+            <th>Chơi thử</th>
+            <th>Doanh thu</th>
+            <th>Chi phí</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Week 4</strong></td>
+            <td>Launch bản Beta trên itch.io</td>
+            <td>~250</td>
+            <td><strong>7</strong></td>
+            <td>5</td>
+            <td>4</td>
+            <td>0 VNĐ</td>
+            <td>0 VNĐ</td>
+          </tr>
+          <tr>
+            <td><strong>Week 5</strong></td>
+            <td>Mạng lưới FPT & Referral bạn bè</td>
+            <td>~180</td>
+            <td><strong>8</strong> (lũy kế 15)</td>
+            <td>6</td>
+            <td>6</td>
+            <td>0 VNĐ</td>
+            <td>0 VNĐ</td>
+          </tr>
+          <tr>
+            <td><strong>Week 6</strong></td>
+            <td>Mở rộng Indie Community & Devlog</td>
+            <td>~320</td>
+            <td><strong>19</strong> (lũy kế 34)</td>
+            <td>8</td>
+            <td>10</td>
+            <td>0 VNĐ</td>
+            <td>0 VNĐ</td>
+          </tr>
+          <tr>
+            <td><strong>Week 7</strong></td>
+            <td>Ra mắt Landing Page & Admin</td>
+            <td>~280</td>
+            <td><strong>6</strong> (lũy kế 40)</td>
+            <td>7</td>
+            <td>5</td>
+            <td>0 VNĐ</td>
+            <td>0 VNĐ</td>
+          </tr>
+          <tr>
+            <td><strong>Week 8</strong></td>
+            <td>Snapshot đo lường mới nhất (04/11)</td>
+            <td>~200</td>
+            <td><strong>6</strong> (lũy kế 46)</td>
+            <td>5</td>
+            <td>5</td>
+            <td>0 VNĐ</td>
+            <td>0 VNĐ</td>
+          </tr>
+          <tr class="total-row">
+            <td>TỔNG CỘNG</td>
+            <td>TÍCH LŨY THỰC TẾ TOÀN DỰ ÁN</td>
+            <td>~1,230</td>
+            <td>46 TẢI</td>
+            <td>31 ĐĂNG KÝ</td>
+            <td>~30 TESTER</td>
+            <td>0 VNĐ</td>
+            <td>0 VNĐ</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-val" style="color: var(--blue);">124 VIEWS</div>
+          <div class="kpi-lbl">PAGE VIEWS (ITCH & WEB)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" style="color: var(--orange);">46 DOWNLOADS</div>
+          <div class="kpi-lbl">CLIENT DOWNLOADS PC</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" style="color: var(--green);">37.10% CR</div>
+          <div class="kpi-lbl">TỶ LỆ XEM ➔ TẢI GAME</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" id="slide-3">
+      <div class="slide-tag">EXE201 - Part 2: Customer Acquisition Plan (CAP)</div>
+      <div class="slide-title">BẰNG CHỨNG TRIỂN KHAI CHIẾN THUẬT TIẾP THỊ (EVIDENCE)</div>
+      <div class="slide-subtitle">Hệ thống kênh truyền thông và công cụ đo lường thực tế đang vận hành của dự án</div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title orange">💻 LANDING PAGE LIVE</div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--cream); margin-bottom: 8px;">besofuls.github.io/off-flame-together-web/</div>
+          <div class="item-list">
+            <div><strong>• Giao diện Responsive:</strong> <span>Hoạt động mượt mà trên cả PC và di động, tích hợp song ngữ Việt - Anh.</span></div>
+            <div><strong>• Direct CTA:</strong> <span>Nút tải game chuyển hướng thẳng về itch.io Store.</span></div>
+            <div><strong>• Form Tiếp nhận Góp ý:</strong> <span>Kết nối trực tiếp database PostgreSQL (Supabase) lưu phản hồi và lỗi kỹ thuật.</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title blue">📊 ITCH.IO STOREFRONT</div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--cream); margin-bottom: 8px;">besofuls.itch.io/off-flame-together</div>
+          <div class="item-list">
+            <div><strong>• Dashboard Phân tích:</strong> <span>Xác thực 124 Views và 46 Downloads thực tế đến ngày 04/11/2026.</span></div>
+            <div><strong>• File Build Minh bạch:</strong> <span>OffFlameTogether_Build_20261015.zip (bản Windows PC).</span></div>
+            <div><strong>• Tương tác Cộng đồng:</strong> <span>1 thảo luận công khai và các nguồn traffic đa dạng (Direct, Search, Social).</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title cream">👥 COMMUNITY OUTREACH</div>
+          <div style="font-size: 11px; font-weight: 700; color: var(--cream); margin-bottom: 8px;">Mạng lưới FPT & Diễn đàn Indie</div>
+          <div class="item-list">
+            <div><strong>• Mạng lưới Sinh viên:</strong> <span>Chia sẻ link bản build trực tiếp đến các nhóm sinh viên chơi game PC tại trường.</span></div>
+            <div><strong>• Playtesting Chéo:</strong> <span>Đăng bài giao lưu trong các cộng đồng Game Developer indie để nhận xét chéo sản phẩm.</span></div>
+            <div><strong>• Phân phối Offline:</strong> <span>Chuẩn bị cho các buổi playtest trực tiếp tại phòng máy cơ sở.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="slide-4">
+      <div class="slide-tag">EXE201 - Part 2: Customer Acquisition Plan (CAP)</div>
+      <div class="slide-title">TOÀN BỘ PHỄU CHUYỂN ĐỔI DỰ ÁN (OVERALL FUNNEL)</div>
+      <div class="slide-subtitle">Đánh giá hiệu suất chuyển đổi thực tế từ tiếp cận nhận biết đến trải nghiệm bản Prototype</div>
+
+      <div style="display: flex; gap: 20px; flex: 1;">
+        <div class="funnel-container">
+          <div class="funnel-tier" style="width: 100%; background: #283241;">
+            <div><span class="tier-name">TẦNG 1: NHẬN BIẾT & HIỂN THỊ</span><span class="tier-desc">Tiếp cận qua itch.io impressions, Zalo, diễn đàn</span></div>
+            <span class="tier-stat" style="color: var(--white);">~1,230 Impressions</span>
+          </div>
+          <div class="funnel-tier" style="width: 90%; background: #32445A;">
+            <div><span class="tier-name">TẦNG 2: XEM TRANG STORE & WEB</span><span class="tier-desc">Lượt truy cập trang itch.io và Landing Page (CR: 10.1%)</span></div>
+            <span class="tier-stat" style="color: var(--blue);">124 Views</span>
+          </div>
+          <div class="funnel-tier" style="width: 80%; background: var(--orange);">
+            <div><span class="tier-name" style="color: #14181D;">TẦNG 3: TẢI BẢN BUILD WINDOWS</span><span class="tier-desc" style="color: #14181D; font-weight: 600;">CR Xem ➔ Tải đạt 37.10% (Vượt trội so với chuẩn indie)</span></div>
+            <span class="tier-stat" style="color: #14181D; font-size: 15px;">46 Downloads ★</span>
+          </div>
+          <div class="funnel-tier" style="width: 70%; background: #462D1E;">
+            <div><span class="tier-name">TẦNG 4: NGƯỜI CHƠI TRẢI NGHIỆM</span><span class="tier-desc">Người chơi mở game và trải nghiệm bản demo (CR: ~65.2%)</span></div>
+            <span class="tier-stat" style="color: var(--cream);">~30 Active Players</span>
+          </div>
+          <div class="funnel-tier" style="width: 60%; background: #372619;">
+            <div><span class="tier-name">TẦNG 5: PHẢN HỒI & ĐĂNG KÝ</span><span class="tier-desc">Dữ liệu khảo sát, báo lỗi và tương tác cộng đồng</span></div>
+            <span class="tier-stat" style="color: var(--cream);">31 Records + 1 Comment</span>
+          </div>
+          <div class="funnel-tier" style="width: 50%; background: #281E14;">
+            <div><span class="tier-name">TẦNG 6: CHUYỂN ĐỔI THƯƠNG MẠI</span><span class="tier-desc">Validation Phase – Miễn phí để kiểm chứng Core Loop</span></div>
+            <span class="tier-stat" style="color: var(--muted);">0 VNĐ</span>
+          </div>
+        </div>
+
+        <div class="card" style="flex: 1;">
+          <div class="card-title orange">💡 PHÂN TÍCH INSIGHT TỪ PHỄU</div>
+          <div class="item-list">
+            <div>
+              <strong style="color: var(--cream);">★ Tỷ lệ Chuyển đổi 37.10% (Xem ➔ Tải):</strong><br>
+              <span>Cao vượt bậc so với mức trung bình của game indie trên itch.io (thường chỉ 10% - 15%). Chứng minh phong cách 3D Low-poly và chủ đề lính cứu hỏa có sức hút thị giác rất tốt.</span>
+            </div>
+            <div>
+              <strong style="color: var(--cream);">★ Điểm rơi giữa Tải và Chơi thử:</strong><br>
+              <span>Khoảng 30/46 người thực sự chơi demo do game ở dạng file .zip chưa có installer tự động.</span>
+            </div>
+            <div>
+              <strong style="color: var(--cream);">★ Chiến lược Doanh thu 0 VNĐ:</strong><br>
+              <span>Có chủ đích hạ thấp rào cản thử nghiệm để tập trung kiểm chứng gameplay trước khi thương mại hóa trên Steam.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide" id="slide-5">
+      <div class="slide-tag">EXE201 - Part 2: Customer Acquisition Plan (CAP)</div>
+      <div class="slide-title">ĐÁNH GIÁ THỰC TẾ & KẾ HOẠCH TỐI ƯU HÓA (NEXT STEPS)</div>
+      <div class="slide-subtitle">Bài học kiểm chứng thị trường thực tế và phương án tối ưu hóa cho Outcome 3</div>
+
+      <div class="grid-2" style="margin-bottom: 16px; flex: 0.9;">
+        <div class="card">
+          <div class="card-title blue">⚖️ KÊNH 1: ITCH.IO STOREFRONT</div>
+          <div class="item-list">
+            <div><strong>• Ưu điểm:</strong> <span>Tỷ lệ tải rất cao (37.10%), người dùng có chủ đích tìm kiếm game indie PC.</span></div>
+            <div><strong>• Hạn chế:</strong> <span>Khó trò chuyện 2 chiều; người chơi thường lười comment lại trên itch.io nếu không có sẵn tài khoản.</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title orange">⚖️ KÊNH 2: LANDING PAGE & COMMUNITY</div>
+          <div class="item-list">
+            <div><strong>• Ưu điểm:</strong> <span>Xây dựng hình ảnh dự án chỉn chu, sở hữu database feedback và báo lỗi riêng để đối chiếu từng bản build.</span></div>
+            <div><strong>• Hạn chế:</strong> <span>Người chơi ngại quay lại web điền form sau khi đã tải game về máy tính.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="flex: 1.1;">
+        <div class="card" style="border-top: 3px solid var(--orange);">
+          <div class="card-title orange" style="font-size: 13px;">1. IN-GAME SURVEY</div>
+          <div class="item-list">
+            <div><strong>Tối ưu trải nghiệm trong game:</strong><br><span>Tích hợp nút gửi feedback hoặc mã QR trực tiếp tại màn hình kết thúc (Win/Lose Screen) trong Unity để lấy phản hồi ngay lập tức.</span></div>
+          </div>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--blue);">
+          <div class="card-title blue" style="font-size: 13px;">2. OFFLINE PLAYTEST LAB</div>
+          <div class="item-list">
+            <div><strong>Tổ chức chơi thử tại ĐH FPT:</strong><br><span>Mở buổi playtest tập trung tại phòng máy để quan sát cảm xúc của 14 tester tiếp theo, vượt mốc 60 downloads.</span></div>
+          </div>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--cream);">
+          <div class="card-title cream" style="font-size: 13px;">3. STEAM STOREFRONT</div>
+          <div class="item-list">
+            <div><strong>Chuẩn bị thương mại hóa:</strong><br><span>Đóng gói số liệu kiểm chứng và asset từ itch.io để chuẩn bị mở trang Steam Storefront (chế độ Wishlist) cho bản co-op hoàn chỉnh.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Speaker Notes Box -->
+  <div class="notes-drawer" id="notes">
+    <strong>🎙️ LỜI THOẠI GỢI Ý (SPEAKER NOTES) - SLIDE 1:</strong><br>
+    Thưa Thầy Cô, đối với một dự án Game Indie ở giai đoạn Prototype, mục tiêu lớn nhất của CAP là kiểm chứng phản ứng tự nhiên của người chơi với chi phí 0 VNĐ. Nhóm HexaVI6 triển khai kết hợp 2 mũi nhọn: Kênh itch.io đóng vai trò Storefront phân phối file game và nhận organic traffic, kết hợp Landing Page chuyên dụng cùng mạng lưới sinh viên để điều hướng và thu thập phản hồi chuyên sâu.
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 5;
+
+    const notesData = [
+      "Thưa Thầy Cô, đối với một dự án Game Indie ở giai đoạn Prototype, mục tiêu lớn nhất của CAP là kiểm chứng phản ứng tự nhiên của người chơi với chi phí 0 VNĐ. Nhóm HexaVI6 triển khai kết hợp 2 mũi nhọn: Kênh itch.io đóng vai trò Storefront phân phối file game và nhận organic traffic, kết hợp Landing Page chuyên dụng cùng mạng lưới sinh viên để điều hướng và thu thập phản hồi chuyên sâu.",
+      "Bảng số liệu theo dõi 5 tuần qua phản ánh tính kỷ luật cao: nhóm không dùng số liệu ảo. Chi phí tiếp thị luôn là 0 VNĐ. Điểm nhấn lớn nhất là tuần 6 khi kết nối cộng đồng nhà phát triển indie, lượt tải tăng vọt 19 lượt. Tổng toàn dự án đạt 124 views, 46 downloads với tỷ lệ chuyển đổi tải đạt tới 37.10%.",
+      "Đây là các minh chứng rõ ràng cho chiến thuật tiếp cận: Kênh Landing Page độc lập điều hướng và tiếp nhận phản hồi; Kênh itch.io lưu trữ file build và đo lường số liệu khách quan; và Kênh Community kết nối sinh viên cùng các nhà phát triển indie để lấy phản hồi thực tế.",
+      "Phễu chuyển đổi cho thấy một tín hiệu thị trường rất lạc quan: Tỷ lệ từ xem trang sang tải game đạt 37.10%, cao hơn nhiều so với benchmark thông thường. Cứ 3 người vào trang thì có hơn 1 người quyết định tải về máy. Giai đoạn này không đặt nặng doanh thu mà tập trung tối đa vào việc thu thập feedback để hoàn thiện gameplay.",
+      "Từ kết quả thực tế, bài học lớn nhất của nhóm là khắc phục điểm nghẽn phản hồi. Kế hoạch tiếp theo của nhóm là đưa thẳng form khảo sát vào màn hình kết thúc trong game Unity, đồng thời tổ chức buổi playtest trực tiếp tại phòng máy FPT để hoàn thành chỉ tiêu 60 lượt tải và chuẩn bị cho Steam Storefront."
+    ];
+
+    function updateSlide() {
+      for (let i = 1; i <= totalSlides; i++) {
+        const el = document.getElementById(`slide-${i}`);
+        if (el) el.classList.toggle('active', i === currentSlide);
+      }
+      document.getElementById('counter').innerText = `Slide ${currentSlide} / ${totalSlides}`;
+      document.getElementById('notes').innerHTML = `<strong>🎙️ LỜI THOẠI GỢI Ý (SPEAKER NOTES) - SLIDE ${currentSlide}:</strong><br>${notesData[currentSlide - 1]}`;
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) { currentSlide--; updateSlide(); }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) { currentSlide++; updateSlide(); }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    function toggleFullscreen() {
+      const elem = document.getElementById('presentation');
+      if (!document.fullscreenElement) {
+        elem.requestFullscreen().catch(err => alert(`Error: ${err.message}`));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+  </script>
+</body>
+</html>
