@@ -18,7 +18,9 @@ Public landing page and protected beta-management admin dashboard for **Off Flam
    - ERD (Mermaid): [`docs/ERD.md`](docs/ERD.md)
    - Data Dictionary: [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md)
 5. **Environment Variables & Deployment Instructions:** [`docs/ADMIN_SETUP_AND_DEPLOY.md`](docs/ADMIN_SETUP_AND_DEPLOY.md) and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
-6. **Test Checklist:** [`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md).
+6. **Test Checklist & Database Verification:**
+   - Database Verification Guide: [`docs/DATABASE_VERIFICATION_GUIDE.md`](docs/DATABASE_VERIFICATION_GUIDE.md)
+   - Test Checklist: [`docs/TEST_CHECKLIST.md`](docs/TEST_CHECKLIST.md)
 
 ## Run Locally
 ```bash
