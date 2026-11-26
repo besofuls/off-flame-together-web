@@ -19,6 +19,15 @@ type AdminTab = 'overview' | 'bugs' | 'feedback' | 'builds' | 'analytics'
 
 const BUG_STATUSES: BugStatus[] = ['open', 'in_progress', 'resolved', 'closed']
 const BUG_SEVERITIES: BugSeverity[] = ['low', 'medium', 'high', 'critical']
+const ADMIN_SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000 // 12 hours
+const ADMIN_LOGIN_AT_KEY = 'oft_admin_login_at'
+
+function isAdminSessionExpired(): boolean {
+  const raw = localStorage.getItem(ADMIN_LOGIN_AT_KEY)
+  if (!raw) return true
+  const loginAt = Number(raw)
+  return !Number.isFinite(loginAt) || Date.now() - loginAt > ADMIN_SESSION_MAX_AGE_MS
+}
 
 export default function AdminDashboard({ onExit }: { onExit: () => void }) {
   const { lang, toggle } = useLang()
@@ -79,18 +88,52 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
       setAuthLoading(false)
       return
     }
-    supabase.auth.getSession().then(({ data }) => {
+    const client = supabase
+    client.auth.getSession().then(async ({ data }) => {
+      if (data.session && isAdminSessionExpired()) {
+        await client.auth.signOut()
+        localStorage.removeItem(ADMIN_LOGIN_AT_KEY)
+        verifiedUserIdRef.current = null
+        setSession(null)
+        setIsAdmin(null)
+        setAuthLoading(false)
+        return
+      }
       setSession(data.session)
       checkAdminRole(data.session)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
+    const { data: sub } = client.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'SIGNED_IN' && nextSession && !localStorage.getItem(ADMIN_LOGIN_AT_KEY)) {
+        localStorage.setItem(ADMIN_LOGIN_AT_KEY, String(Date.now()))
+      }
+      if (nextSession && isAdminSessionExpired()) {
+        client.auth.signOut()
+        localStorage.removeItem(ADMIN_LOGIN_AT_KEY)
+        verifiedUserIdRef.current = null
+        setSession(null)
+        setIsAdmin(null)
+        setAuthLoading(false)
+        return
+      }
       setSession(nextSession)
       if (event === 'TOKEN_REFRESHED' && verifiedUserIdRef.current === nextSession?.user?.id) {
         return
       }
       checkAdminRole(nextSession)
     })
-    return () => sub.subscription.unsubscribe()
+    const timer = window.setInterval(() => {
+      if (verifiedUserIdRef.current && isAdminSessionExpired()) {
+        client.auth.signOut()
+        localStorage.removeItem(ADMIN_LOGIN_AT_KEY)
+        verifiedUserIdRef.current = null
+        setSession(null)
+        setIsAdmin(null)
+      }
+    }, 60_000)
+    return () => {
+      sub.subscription.unsubscribe()
+      window.clearInterval(timer)
+    }
   }, [checkAdminRole])
 
   const loadAllData = useCallback(async () => {
@@ -146,12 +189,15 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
           ? `Đăng nhập thất bại: ${error.message}`
           : `Sign-in failed: ${error.message}`,
       )
+    } else {
+      localStorage.setItem(ADMIN_LOGIN_AT_KEY, String(Date.now()))
     }
   }
 
   async function handleSignOut() {
     if (!supabase) return
     await supabase.auth.signOut()
+    localStorage.removeItem(ADMIN_LOGIN_AT_KEY)
     verifiedUserIdRef.current = null
     setIsAdmin(null)
     setBuilds([])
