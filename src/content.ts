@@ -4,6 +4,8 @@ export type Lang = 'vi' | 'en'
 export const ITCH_URL = (import.meta.env.VITE_ITCH_URL as string | undefined)?.trim() ?? ''
 export const GOOGLE_FORM_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSflVpD_98qEbo67TMq-W82PUjPLvSPkhogw8oPmAUjX7Msrtw/viewform?usp=dialog'
+export const GOOGLE_SHEET_FEEDBACK_URL =
+  'https://docs.google.com/spreadsheets/d/13Np22j_xhstFjSEo-rMcNOh_zEdGt3ZaEoBnFPp38vw/edit?resourcekey=&gid=1426920881#gid=1426920881'
 
 export type Feature = { id: string; title: string; text: string; img: string; alt: string }
 export type Member = { name: string; role: string; placeholder?: boolean }

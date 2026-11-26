@@ -13,6 +13,7 @@ import {
   type WindowType,
 } from '../lib/supabase'
 import { useLang } from '../i18n'
+import { GOOGLE_SHEET_FEEDBACK_URL } from '../content'
 
 type AdminTab = 'overview' | 'bugs' | 'feedback' | 'builds' | 'analytics'
 
@@ -484,6 +485,14 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
                 <span>
                   {vi ? 'Tài khoản:' : 'Signed in:'} <strong>{session.user.email}</strong>
                 </span>
+                <a
+                  className="btn ghost"
+                  href={GOOGLE_SHEET_FEEDBACK_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {vi ? '📊 Feedback Google Form (Sheet)' : '📊 Google Form Feedback Sheet'}
+                </a>
                 <button type="button" className="btn ghost" onClick={loadAllData} disabled={loadingData}>
                   {loadingData ? (vi ? 'Đang tải…' : 'Refreshing…') : vi ? 'Làm mới dữ liệu' : 'Refresh data'}
                 </button>
@@ -771,17 +780,27 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
               <section className="form-card">
                 <div className="section-head">
                   <h3>{vi ? 'Danh sách Góp ý (Feedback)' : 'Player Feedback'}</h3>
-                  <label className="inline-filter">
-                    {vi ? 'Lọc chủ đề:' : 'Filter category:'}
-                    <select value={feedbackCategoryFilter} onChange={(e) => setFeedbackCategoryFilter(e.target.value)}>
-                      <option value="all">{vi ? 'Tất cả' : 'All'}</option>
-                      {['general', 'gameplay', 'controls', 'visuals', 'audio', 'difficulty', 'other'].map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="cta-row">
+                    <a
+                      className="btn ghost btn-sm"
+                      href={GOOGLE_SHEET_FEEDBACK_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {vi ? '📊 Mở Google Sheet (17+ phản hồi)' : '📊 Open Google Form Sheet'}
+                    </a>
+                    <label className="inline-filter">
+                      {vi ? 'Lọc chủ đề:' : 'Filter category:'}
+                      <select value={feedbackCategoryFilter} onChange={(e) => setFeedbackCategoryFilter(e.target.value)}>
+                        <option value="all">{vi ? 'Tất cả' : 'All'}</option>
+                        {['general', 'gameplay', 'controls', 'visuals', 'audio', 'difficulty', 'other'].map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
                 </div>
 
                 {filteredFeedback.length === 0 ? (
