@@ -2,6 +2,8 @@
 export type Lang = 'vi' | 'en'
 
 export const ITCH_URL = (import.meta.env.VITE_ITCH_URL as string | undefined)?.trim() ?? ''
+export const GOOGLE_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSflVpD_98qEbo67TMq-W82PUjPLvSPkhogw8oPmAUjX7Msrtw/viewform?usp=dialog'
 
 export type Feature = { id: string; title: string; text: string; img: string; alt: string }
 export type Member = { name: string; role: string; placeholder?: boolean }
@@ -27,7 +29,7 @@ export type Copy = {
   screensTitle: string
   gallery: { img: string; alt: string; caption: string }[]
   download: { kicker: string; title: string; text: string }
-  feedback: { kicker: string; title: string; text: string }
+  feedback: { kicker: string; title: string; text: string; surveyHint: string; surveyCta: string }
   teamKicker: string
   teamTitle: string
   team: Member[]
@@ -136,6 +138,8 @@ export const copy: Record<Lang, Copy> = {
       kicker: 'Phản hồi',
       title: 'Chơi xong, cho chúng tôi biết nhé',
       text: 'Mọi góp ý và báo lỗi đều được đội phát triển đọc. Tên và email là tùy chọn; chỉ đội quản trị mới xem được nội dung bạn gửi.',
+      surveyHint: 'Hoặc điền bảng khảo sát chi tiết qua Google Form:',
+      surveyCta: 'Mở Google Form khảo sát ↗',
     },
     teamKicker: 'Đội ngũ',
     teamTitle: 'Người làm ra Off Flame Together',
@@ -225,6 +229,8 @@ export const copy: Record<Lang, Copy> = {
       kicker: 'Feedback',
       title: 'Played it? Tell us what you think',
       text: 'The dev team reads every piece of feedback and bug report. Name and email are optional; only the admin team can see what you submit.',
+      surveyHint: 'Or fill out our detailed playtest survey on Google Forms:',
+      surveyCta: 'Open Google Form Survey ↗',
     },
     teamKicker: 'Team',
     teamTitle: 'The people behind Off Flame Together',

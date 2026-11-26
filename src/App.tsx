@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import AdminDashboard from './components/AdminDashboard'
 import FeedbackForm from './components/FeedbackForm'
-import { ITCH_URL } from './content'
+import { GOOGLE_FORM_URL, ITCH_URL } from './content'
 import { useLang } from './i18n'
 
 function isAdminLocation(): boolean {
@@ -178,6 +178,12 @@ export default function App() {
             <p className="kicker">{t.feedback.kicker}</p>
             <h2>{t.feedback.title}</h2>
             <p>{t.feedback.text}</p>
+            <p className="muted-text">{t.feedback.surveyHint}</p>
+            <div className="cta-row">
+              <a className="btn ghost" href={GOOGLE_FORM_URL} target="_blank" rel="noopener noreferrer">
+                {t.feedback.surveyCta}
+              </a>
+            </div>
           </div>
           <FeedbackForm />
         </section>
