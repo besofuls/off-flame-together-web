@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import {
   isSupabaseConfigured,
@@ -48,19 +48,28 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
   const [editingBuild, setEditingBuild] = useState<BuildRow | null>(null)
   // Snapshot editor state
   const [editingSnapshot, setEditingSnapshot] = useState<AnalyticsSnapshotRow | null>(null)
+  const verifiedUserIdRef = useRef<string | null>(null)
 
   const checkAdminRole = useCallback(async (activeSession: Session | null) => {
     if (!supabase || !activeSession) {
+      verifiedUserIdRef.current = null
       setIsAdmin(null)
+      setAuthLoading(false)
+      return
+    }
+    if (verifiedUserIdRef.current === activeSession.user.id) {
       setAuthLoading(false)
       return
     }
     setAuthLoading(true)
     const { data, error } = await supabase.rpc('is_admin')
     if (error) {
+      verifiedUserIdRef.current = null
       setIsAdmin(false)
     } else {
-      setIsAdmin(Boolean(data))
+      const ok = Boolean(data)
+      verifiedUserIdRef.current = ok ? activeSession.user.id : null
+      setIsAdmin(ok)
     }
     setAuthLoading(false)
   }, [])
@@ -74,8 +83,11 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
       setSession(data.session)
       checkAdminRole(data.session)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
+      if (event === 'TOKEN_REFRESHED' && verifiedUserIdRef.current === nextSession?.user?.id) {
+        return
+      }
       checkAdminRole(nextSession)
     })
     return () => sub.subscription.unsubscribe()
@@ -140,6 +152,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
   async function handleSignOut() {
     if (!supabase) return
     await supabase.auth.signOut()
+    verifiedUserIdRef.current = null
     setIsAdmin(null)
     setBuilds([])
     setFeedback([])
