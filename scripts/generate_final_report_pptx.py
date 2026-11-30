@@ -759,13 +759,13 @@ def build_presentation(output_path):
     add_footer(s7, 7)
 
     # =========================================================================
-    # SLIDE 8: PART 5 - MEMBERS' CONTRIBUTION & MENTOR MEETINGS (EDITABLE)
+    # SLIDE 8: PART 5 - MEMBERS' CONTRIBUTION & MENTOR MEETINGS
     # =========================================================================
     s8 = prs.slides.add_slide(blank)
     apply_background(s8, prs)
     add_header(s8, "PART 5: MEMBERS' CONTRIBUTION",
                "PHÂN CÔNG THÀNH VIÊN & LỊCH SỬ HỌP LECTURER / MENTOR",
-               "Khung bảng đã thiết kế sẵn — nhóm điền % đóng góp & ngày giờ họp thực tế trực tiếp trên PowerPoint")
+               "Đóng góp của 6 thành viên nhóm HexaVI6 & lịch sử họp thực tế đã xác nhận với Mentor Nguyễn Thị Minh Thu (M006)")
 
     tb_m1 = s8.shapes.add_textbox(Inches(0.65), Inches(1.38), Inches(12.0), Inches(0.26))
     pm1 = tb_m1.text_frame.paragraphs[0]
@@ -775,24 +775,24 @@ def build_presentation(output_path):
     pm1.font.color.rgb = ORANGE
     pm1.font.name = "Arial"
 
-    m_headers = ["Họ và tên", "Vai trò (Role)", "Đầu việc chính phụ trách", "Tỷ lệ (%)"]
+    m_headers = ["Họ và tên", "Vai trò (Role)", "Tỷ lệ (%)"]
     m_rows = [
-        ["Trần Ngọc Minh", "[Điền vai trò, VD: Team Lead / Dev]", "[Điền đầu việc cụ thể...]", "[... %]"],
-        ["Hồ Kim Thành", "[Điền vai trò]", "[Điền đầu việc cụ thể...]", "[... %]"],
-        ["Ngô Triều Duy", "[Điền vai trò]", "[Điền đầu việc cụ thể...]", "[... %]"],
-        ["Nguyễn Đình Khải", "[Điền vai trò]", "[Điền đầu việc cụ thể...]", "[... %]"],
-        ["Trần Uy Đạt", "[Điền vai trò]", "[Điền đầu việc cụ thể...]", "[... %]"],
-        ["Trần Thiện Nhân", "[Điền vai trò]", "[Điền đầu việc cụ thể...]", "[... %]"],
-        ["TỔNG CỘNG", "6 thành viên", "Hoàn thiện MVP, CAP, Results & Báo cáo", "100%"],
+        ["Trần Ngọc Minh", "Team Lead / Dev", "26%"],
+        ["Trần Thiện Nhân", "Dev & Core Gameplay Support", "20%"],
+        ["Hồ Kim Thành", "Dev & Level / Environment Support", "17%"],
+        ["Ngô Triều Duy", "Dev & UI / Assets Support", "15%"],
+        ["Nguyễn Đình Khải", "Dev & QA / Documentation Support", "11%"],
+        ["Trần Uy Đạt", "Dev & Marketing / Survey Support", "11%"],
+        ["TỔNG CỘNG", "6 thành viên", "100%"],
     ]
     add_styled_table(
-        s8, Inches(0.65), Inches(1.66), Inches(12.0), Inches(2.5),
+        s8, Inches(0.65), Inches(1.68), Inches(12.0), Inches(2.65),
         m_headers, m_rows,
-        col_widths=[Inches(2.3), Inches(2.8), Inches(5.5), Inches(1.4)],
-        font_size=8.8, total_row_idx=6
+        col_widths=[Inches(3.6), Inches(6.4), Inches(2.0)],
+        font_size=9.5, total_row_idx=6
     )
 
-    tb_m2 = s8.shapes.add_textbox(Inches(0.65), Inches(4.32), Inches(12.0), Inches(0.26))
+    tb_m2 = s8.shapes.add_textbox(Inches(0.65), Inches(4.5), Inches(12.0), Inches(0.26))
     pm2 = tb_m2.text_frame.paragraphs[0]
     pm2.text = "2. LỊCH SỬ CÁC BUỔI HỌP VỚI LECTURER & MENTOR (XẾP THEO THỨ TỰ NGÀY GIỜ)"
     pm2.font.size = Pt(10.5)
@@ -800,18 +800,17 @@ def build_presentation(output_path):
     pm2.font.color.rgb = BLUE
     pm2.font.name = "Arial"
 
-    meet_headers = ["Ngày & Giờ", "Đối tượng", "Nội dung chính đã trao đổi", "Kết quả / Action Items"]
+    meet_headers = ["Ngày & Giờ", "Đối tượng", "Nội dung chính / Ghi chú", "Trạng thái xác nhận"]
     meet_rows = [
-        ["[dd/mm/2026 - hh:mm]", "[Lecturer / Mentor]", "[VD: Chốt đề tài & scope MVP Off Flame Together]", "[Đã duyệt / Điều chỉnh ...]"],
-        ["[dd/mm/2026 - hh:mm]", "[Lecturer / Mentor]", "[VD: Review Outcome 1 (Landing Page, Admin, DB)]", "[Bổ sung hướng dẫn DB ...]"],
-        ["[dd/mm/2026 - hh:mm]", "[Lecturer / Mentor]", "[VD: Review tiến độ Build & chiến lược CAP]", "[Tăng cường thu thập feedback ...]"],
-        ["[dd/mm/2026 - hh:mm]", "[Lecturer / Mentor]", "[VD: Kiểm tra số liệu trước Final Report]", "[Hoàn thiện Part 3, 4, 5 ...]"],
+        ["25/10/2026 (09:00 – 11:15)", "Mentor: Nguyễn Thị Minh Thu (M006)", "Meeting with FPT - Finish the Project", "COMPLETED (Confirmed by M006)"],
+        ["06/11/2026 (15:30 – 17:45)", "Mentor: Nguyễn Thị Minh Thu (M006)", "Nhóm gửi tài liệu qua email ntmthu.shtp@tphcm.gov.vn", "COMPLETED (Confirmed by M006)"],
+        ["[dd/mm/2026 - hh:mm]", "[Lecturer (nếu bổ sung)]", "[Điền nội dung buổi review với Lecturer nếu có]", "[Optional]"],
     ]
     add_styled_table(
-        s8, Inches(0.65), Inches(4.6), Inches(12.0), Inches(2.25),
+        s8, Inches(0.65), Inches(4.8), Inches(12.0), Inches(2.0),
         meet_headers, meet_rows,
-        col_widths=[Inches(2.0), Inches(2.2), Inches(4.6), Inches(3.2)],
-        font_size=8.8
+        col_widths=[Inches(2.5), Inches(3.2), Inches(3.8), Inches(2.5)],
+        font_size=9
     )
     add_footer(s8, 8)
 
